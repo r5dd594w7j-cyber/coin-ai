@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ summary.asset }} {{ summary.timeframe }} Analysis</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; padding: 24px; background: #f9fbfd; }
+      h1 { margin-bottom: 8px; }
+      .section { margin-bottom: 24px; padding: 16px; background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 8px 12px; border-bottom: 1px solid #e4e8ee; text-align: left; }
+      th { background: #f0f4f8; }
+      .tag { display: inline-block; padding: 4px 8px; border-radius: 4px; background: #eef2ff; color: #3730a3; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h1>{{ summary.asset }} — {{ summary.timeframe }}</h1>
+    <div class="section">
+      <p><strong>Trend:</strong> <span class="tag">{{ summary.trend }}</span></p>
+      <p><strong>Signal:</strong> {{ summary.trade_signal.action }} ({{ '%.0f' % (summary.trade_signal.confidence * 100) }}% güven)</p>
+      <p><strong>Gerekçe:</strong> {{ summary.trade_signal.rationale }}</p>
+    </div>
+
+    <div class="section">
+      <h2>Önemli Seviye Özeti</h2>
+      <table>
+        <tr><th>RSI</th><td>{{ summary.indicators.rsi | default('---') }}</td></tr>
+        <tr><th>MACD</th><td>{{ summary.indicators.macd | default('---') }}</td></tr>
+        <tr><th>MACD Signal</th><td>{{ summary.indicators.macd_signal | default('---') }}</td></tr>
+        <tr><th>EMA20</th><td>{{ summary.indicators.ema[20] | default('---') }}</td></tr>
+        <tr><th>EMA50</th><td>{{ summary.indicators.ema[50] | default('---') }}</td></tr>
+        <tr><th>EMA200</th><td>{{ summary.indicators.ema[200] | default('---') }}</td></tr>
+        <tr><th>Destek</th><td>{{ summary.support_resistance.supports | join(', ') }}</td></tr>
+        <tr><th>Direnç</th><td>{{ summary.support_resistance.resistances | join(', ') }}</td></tr>
+        <tr><th>Fibonacci 0.618</th><td>{{ summary.indicators.fibonacci_levels['0.618'] | default('---') }}</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Formasyonlar</h2>
+      <ul>
+        {% for pattern in summary.patterns %}
+          <li>{{ pattern.name }} — {{ '%.0f' % (pattern.confidence * 100) }}% | Hedef: {{ pattern.target_price | default('---') }}</li>
+        {% else %}
+          <li>Formasyon bulunamadı.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if summary.sentiment %}
+    <div class="section">
+      <h2>Piyasa Duyarlılığı</h2>
+      <p>Olumlu: {{ summary.sentiment.positive_ratio | round(2) }}%, Toplam örnek: {{ summary.sentiment.sample_size }}</p>
+    </div>
+    {% endif %}
+
+    {% if chart_html %}
+    <div class="section">
+      <h2>Grafik</h2>
+      {{ chart_html | safe }}
+    </div>
+    {% endif %}
+  </body>
+</html>
